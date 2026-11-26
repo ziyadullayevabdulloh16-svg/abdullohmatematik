@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raqamlar bog‘i — matematika o‘yini</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#dff3ff; --card:#ffffff; --ink:#1d2b53; --muted:#5a6a8f;
+  --sun:#ffc93c; --leaf:#2fb36d; --leaf-soft:#d3f5e1; --berry:#ff6b6b; --berry-soft:#ffe0e0; --sky:#3b8bff;
+  --shadow:#b9d7ee;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10213f; --card:#1b2f57; --ink:#f3f7ff; --muted:#a9b9dc;
+    --leaf-soft:#164a33; --berry-soft:#5a2430; --shadow:#0a1630; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10213f; --card:#1b2f57; --ink:#f3f7ff; --muted:#a9b9dc;
+  --leaf-soft:#164a33; --berry-soft:#5a2430; --shadow:#0a1630; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);
+  font-family:"Fredoka","Trebuchet MS","Comic Sans MS",system-ui,sans-serif;
+  display:flex;justify-content:center;padding:16px}
+main{width:100%;max-width:520px}
+h1{font-size:clamp(30px,8vw,42px);margin:8px 0 4px;line-height:1.1}
+p.lead{margin:0 0 20px;color:var(--muted);font-size:18px}
+.hidden{display:none!important}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mode{border:0;border-radius:24px;padding:20px 10px;background:var(--card);color:var(--ink);
+  font:inherit;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 6px 0 var(--shadow);
+  display:flex;flex-direction:column;align-items:center;gap:6px;min-height:130px}
+.mode:active{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
+.mode .sym{font-size:46px;line-height:1;width:64px;height:64px;border-radius:20px;display:grid;place-items:center;color:#1d2b53}
+.mode small{font-weight:400;font-size:15px;color:var(--muted)}
+button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back{border:0;background:var(--card);color:var(--ink);font:inherit;font-size:22px;width:48px;height:48px;border-radius:16px;cursor:pointer;box-shadow:0 4px 0 var(--shadow)}
+.bar{flex:1;height:18px;border-radius:99px;background:var(--card);overflow:hidden;box-shadow:inset 0 2px 0 var(--shadow)}
+.bar i{display:block;height:100%;width:0;background:var(--leaf);border-radius:99px;transition:width .35s}
+.stars{font-size:22px;font-weight:700;min-width:64px;text-align:right}
+.board{background:var(--card);border-radius:28px;padding:22px 16px;text-align:center;box-shadow:0 6px 0 var(--shadow)}
+.fruits{min-height:76px;font-size:28px;line-height:1.25;letter-spacing:2px;margin-bottom:8px;word-break:break-all}
+.fruits .gone{opacity:.25;filter:grayscale(1)}
+.sep{display:inline-block;width:14px}
+.q{font-size:clamp(44px,14vw,72px);font-weight:700;margin:4px 0 10px;white-space:nowrap}
+.q span{color:var(--sky)}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ans{border:0;border-radius:22px;padding:18px 0;font:inherit;font-size:clamp(30px,9vw,44px);font-weight:700;
+  background:var(--sun);color:#1d2b53;cursor:pointer;box-shadow:0 6px 0 #d9a21a}
+.ans:active{transform:translateY(4px);box-shadow:0 2px 0 #d9a21a}
+.ans.ok{background:var(--leaf);color:#fff;box-shadow:0 6px 0 #1f8a52}
+.ans.no{background:var(--berry);color:#fff;box-shadow:0 6px 0 #c94a4a;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.msg{height:34px;margin:14px 0 0;text-align:center;font-size:22px;font-weight:600}
+.result{background:var(--card);border-radius:28px;padding:28px 18px;text-align:center;box-shadow:0 6px 0 var(--shadow)}
+.big{font-size:64px;letter-spacing:6px;margin:6px 0}
+.row{display:flex;gap:12px;margin-top:20px}
+.btn{flex:1;border:0;border-radius:20px;padding:16px;font:inherit;font-size:20px;font-weight:700;cursor:pointer;color:#1d2b53;background:var(--sun);box-shadow:0 5px 0 #d9a21a}
+.btn.alt{background:var(--leaf-soft);color:var(--ink);box-shadow:0 5px 0 var(--shadow)}
+@media (prefers-reduced-motion:reduce){.ans.no{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="menu">
+    <h1>Raqamlar bog‘i 🌳</h1>
+    <p class="lead">Mashq qil, yulduzcha yig‘! Nimadan boshlaymiz?</p>
+    <div class="modes">
+      <button class="mode" data-mode="add"><span class="sym" style="background:#ffd966">+</span>Qo‘shish<small>3 + 4 = ?</small></button>
+      <button class="mode" data-mode="sub"><span class="sym" style="background:#ffb3b3">−</span>Ayirish<small>9 − 5 = ?</small></button>
+      <button class="mode" data-mode="mul"><span class="sym" style="background:#b7e8c9">×</span>Ko‘paytirish<small>3 × 4 = ?</small></button>
+      <button class="mode" data-mode="mix"><span class="sym" style="background:#c9dcff">🎲</span>Aralash<small>hammasi birga</small></button>
+    </div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="top">
+      <button class="back" id="back" aria-label="Menyuga qaytish">←</button>
+      <div class="bar" role="progressbar" aria-label="Jarayon"><i id="prog"></i></div>
+      <div class="stars" id="stars">⭐ 0</div>
+    </div>
+    <div class="board">
+      <div class="fruits" id="fruits" aria-hidden="true"></div>
+      <div class="q" id="q"></div>
+      <div class="answers" id="answers"></div>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+
+  <section id="end" class="hidden">
+    <div class="result">
+      <div class="big" id="endStars"></div>
+      <h1 id="endTitle"></h1>
+      <p class="lead" id="endText"></p>
+      <div class="row">
+        <button class="btn" id="again">Yana o‘ynash</button>
+        <button class="btn alt" id="toMenu">Menyu</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var TOTAL = 10;
+  var $ = function(id){ return document.getElementById(id); };
+  var mode = 'add', n = 0, score = 0, cur = null, firstTry = true, locked = false;
+  var praise = ['Barakalla!','Ajoyib!','Zo‘r!','Juda yaxshi!','Qoyil!'];
+
+  function rnd(a, b){ return Math.floor(Math.random() * (b - a + 1)) + a; }
+  function show(id){ ['menu','game','end'].forEach(function(s){ $(s).classList.toggle('hidden', s !== id); }); }
+
+  function makeQ(){
+    var m = mode === 'mix' ? ['add','sub','mul'][rnd(0,2)] : mode, a, b, ans, sym;
+    if (m === 'add'){ a = rnd(1,10); b = rnd(1,10); ans = a + b; sym = '+'; }
+    else if (m === 'sub'){ a = rnd(5,20); b = rnd(1, Math.min(a,10)); ans = a - b; sym = '−'; }
+    else { a = rnd(2,9); b = rnd(1,9); ans = a * b; sym = '×'; }
+    return { m:m, a:a, b:b, ans:ans, sym:sym };
+  }
+
+  function fruits(q){
+    var s = '', i;
+    if (q.m === 'add'){
+      for (i=0;i<q.a;i++) s += '🍎';
+      s += '<span class="sep"></span>';
+      for (i=0;i<q.b;i++) s += '🍏';
+    } else if (q.m === 'sub'){
+      for (i=0;i<q.a;i++) s += i < q.a - q.b ? '🍎' : '<span class="gone">🍎</span>';
+    } else if (q.a * q.b <= 30){
+      for (i=0;i<q.a;i++){ s += '🍎'.repeat(q.b) + '<span class="sep"></span>'; }
+    }
+    $('fruits').innerHTML = s;
+  }
+
+  function options(ans){
+    var set = [ans], t;
+    while (set.length < 3){
+      t = ans + rnd(-4,4);
+      if (t >= 0 && set.indexOf(t) === -1) set.push(t);
+    }
+    return set.sort(function(){ return Math.random() - .5; });
+  }
+
+  function next(){
+    if (n >= TOTAL) return finish();
+    cur = makeQ(); firstTry = true; locked = false;
+    fruits(cur);
+    $('q').innerHTML = cur.a + ' ' + cur.sym + ' ' + cur.b + ' = <span>?</span>';
+    $('msg').textContent = '';
+    $('prog').style.width = (n / TOTAL * 100) + '%';
+    var box = $('answers'); box.innerHTML = '';
+    options(cur.ans).forEach(function(v){
+      var b = document.createElement('button');
+      b.className = 'ans'; b.textContent = v;
+      b.addEventListener('click', function(){ pick(b, v); });
+      box.appendChild(b);
+    });
+  }
+
+  function pick(btn, v){
+    if (locked || btn.classList.contains('no')) return;
+    if (v === cur.ans){
+      locked = true; btn.classList.add('ok');
+      if (firstTry){ score++; $('stars').textContent = '⭐ ' + score; }
+      $('msg').textContent = praise[rnd(0, praise.length - 1)] + ' 🎉';
+      n++; $('prog').style.width = (n / TOTAL * 100) + '%';
+      setTimeout(next, 900);
+    } else {
+      firstTry = false; btn.classList.add('no');
+      $('msg').textContent = 'Yana bir urinib ko‘r 💪';
+    }
+  }
+
+  function finish(){
+    var st = score >= 9 ? 3 : score >= 6 ? 2 : 1;
+    $('endStars').textContent = '⭐'.repeat(st) + '☆'.repeat(3 - st);
+    $('endTitle').textContent = score + ' / ' + TOTAL;
+    $('endText').textContent = st === 3 ? 'Sen haqiqiy matematik chempionsan!'
+      : st === 2 ? 'Juda yaxshi natija! Yana mashq qilsak, yanada zo‘r bo‘ladi.'
+      : 'Yaxshi boshlanish! Qaytadan urinib ko‘r, albatta eplaysan.';
+    show('end');
+  }
+
+  function start(m){
+    mode = m || mode; n = 0; score = 0;
+    $('stars').textContent = '⭐ 0'; $('prog').style.width = '0';
+    show('game'); next();
+  }
+
+  document.querySelectorAll('.mode').forEach(function(b){
+    b.addEventListener('click', function(){ start(b.getAttribute('data-mode')); });
+  });
+  $('back').addEventListener('click', function(){ show('menu'); });
+  $('toMenu').addEventListener('click', function(){ show('menu'); });
+  $('again').addEventListener('click', function(){ start(); });
+})();
+</script>
+</body>
+</html>
